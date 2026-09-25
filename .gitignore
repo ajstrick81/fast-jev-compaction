@@ -1,0 +1,11 @@
+node_modules
+dist
+.env*
+*.log
+demo/JevDemo/build
+eval/cache/
+eval/cache/
+eval/*.log
+eval/*.png
+eval/*.visual-check*
+.auto_mode_provenance_merge.py
