@@ -1,0 +1,8 @@
+# Never commit inputs/outputs: they are the vendor's code and data.
+work/
+target/
+cp.txt
+*.apk
+*.apkm
+*.dex
+*.bin
