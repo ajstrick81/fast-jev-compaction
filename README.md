@@ -170,6 +170,26 @@ To run from a checkout without installing: `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1 
 from the repository root. No publishing step is required; the marketplace is
 just the repo's `.claude-plugin/marketplace.json`.
 
+## Bundled skill: fast-watch
+
+`skills/fast-watch/` is a Claude Code skill that ships with this plugin. It has
+nothing to do with compaction. It lets Claude watch video and audio much faster
+than real time and remember what it watched, in the spirit of SecUnit's media
+archive:
+
+- one ffmpeg pass keeps scene changes plus a minimum sampling rate, then near-duplicate
+  frames are dropped (with a channel for small moving subjects) and the rest are tiled into
+  3×3 contact sheets labelled with timestamps;
+- the transcript comes from bundled subtitles first, then faster-whisper or whisper;
+- every transcript line and Claude's own digest go into a local SQLite FTS archive
+  (`~/.fastwatch`), so `fastwatch recall "<words>"` finds them in later sessions
+  without watching again.
+
+Needs Python 3.10+, ffmpeg and Pillow. Optional: yt-dlp for URLs, faster-whisper for
+speech. To use it outside the plugin, copy the folder to `~/.claude/skills/fast-watch`.
+Frame selection and dedup are adapted from
+[claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) (MIT).
+
 ## Development
 
 ```sh
