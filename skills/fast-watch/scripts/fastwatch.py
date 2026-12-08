@@ -218,7 +218,11 @@ def extract_frames(video: str, out: str, facts: dict, scene: float, floor_s: flo
     pre = ["-skip_frame", "nokey"] if keyframes_only else []
     if start is not None:
         pre += ["-ss", str(start)]
-    post = ["-t", str(end - (start or 0))] if end is not None else []
+    # Limit the *input*: an output -t lets showinfo log frames that never get
+    # written, and the timestamp list would no longer line up with the files.
+    if end is not None:
+        pre += ["-t", str(end - (start or 0))]
+    post: list[str] = []
     # Scale first: scene scores on a small picture are far cheaper to compute.
     vf = f"scale={width}:-2,select='{sel}',showinfo"
     r = run(["ffmpeg", "-hide_banner", "-loglevel", "info", *pre, "-i", video,
@@ -229,6 +233,8 @@ def extract_frames(video: str, out: str, facts: dict, scene: float, floor_s: flo
         tail = "\n".join(r.stderr.strip().splitlines()[-6:])
         raise RuntimeError(f"ffmpeg extracted no frames (exit {r.returncode}):\n{tail}")
     times = [float(m) for m in re.findall(r"pts_time:\s*([0-9.]+)", r.stderr)]
+    if len(times) > len(files):
+        times = times[:len(files)]  # trailing frames logged but not written
     if len(times) != len(files):
         times = [None] * len(files)  # better no timestamps than wrong ones
     off = start or 0.0
