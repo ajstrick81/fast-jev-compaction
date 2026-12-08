@@ -9,3 +9,4 @@ eval/*.log
 eval/*.png
 eval/*.visual-check*
 .auto_mode_provenance_merge.py
+__pycache__/
