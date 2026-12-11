@@ -8,6 +8,26 @@
 > key — a native TypeSafe key returns HTTP 401. The Gateway also requires a payment
 > method on the team before it will service requests. See `hooks/README.md` for details.
 
+## Privacy and security
+
+**What leaves your machine.** On every compaction, the hook sends the conversation
+to a third party: your prompts, the assistant's replies, tool inputs (commands,
+file paths, edits) and tool outputs (file contents, command output), trimmed to
+fit `maxStateTokens`. They go over HTTPS to the Vercel AI Gateway, which forwards
+them to TypeSafe. If a session has read secrets (for example a `.env` file) or
+private code, those can be included. Don't enable the plugin for sessions or
+projects whose contents must not leave your machine. Check the Vercel and
+TypeSafe data-retention terms if that matters to you.
+
+**Your API key.** It is sent only as an `Authorization: Bearer` header to the
+Gateway endpoint above, and is never logged or shown in toasts. Keep it in your
+user-level `~/.claude/settings.json`, your shell environment, or the plugin's
+sensitive `apiKey` option. Never put it in a project's `.claude/settings.json`,
+which is often committed.
+
+**Reporting a vulnerability.** Please use GitHub's private vulnerability
+reporting (Security tab → *Report a vulnerability*), not a public issue.
+
 Claude Code plugin that replaces the compaction summary with Jev decisions:
 every tool call and result is scored in one fast request, stale ones are
 dropped or truncated, everything kept stays verbatim. Also usable as an npm
@@ -144,7 +164,7 @@ Claude Code 2.1.274 type reference.
 ### Install in Claude Code
 
 Function hooks are an early-access Claude Code feature (2.1.274+), so the
-opt-in flag must be set wherever Claude Code runs, e.g. in `~/.claude/settings.json`:
+opt-in flag must be set wherever Claude Code runs, e.g. in your user-level `~/.claude/settings.json` (not a project `.claude/settings.json`, which may be committed):
 
 ```json
 { "env": { "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1", "TYPESAFE_API_KEY": "<your key>" } }
@@ -154,7 +174,7 @@ Then add this repository as a plugin marketplace and install the plugin,
 either from the shell or as slash commands inside a session:
 
 ```sh
-claude plugin marketplace add tamaratran/fast-jev-compaction
+claude plugin marketplace add ajstrick81/fast-jev-compaction
 claude plugin install fast-jev-compaction@fast-jev-compaction
 ```
 
